@@ -1,0 +1,19 @@
+{
+  "job": "tune_PatchTST_0",
+  "model": "PatchTST",
+  "context": 168,
+  "seed": 1,
+  "stage": "tune",
+  "fit_s": 100.48492035199979,
+  "predict_s": 0.02418246200068097,
+  "best_step": 1000,
+  "best_val_loss": 0.07438251376152039,
+  "n_parameters": 425648,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T12:06:13+00:00"
+}

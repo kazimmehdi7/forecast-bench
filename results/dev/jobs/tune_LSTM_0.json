@@ -1,0 +1,19 @@
+{
+  "job": "tune_LSTM_0",
+  "model": "LSTM",
+  "context": 168,
+  "seed": 1,
+  "stage": "tune",
+  "fit_s": 121.42914482700007,
+  "predict_s": 0.023765717999594926,
+  "best_step": 1000,
+  "best_val_loss": 0.08748996257781982,
+  "n_parameters": 54917,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T11:32:08+00:00"
+}

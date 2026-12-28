@@ -1,0 +1,17 @@
+{
+  "job": "AutoARIMA_w2",
+  "model": "AutoARIMA",
+  "context": 0,
+  "seed": 0,
+  "stage": "main",
+  "fit_s": 1149.7597967789995,
+  "predict_s": 0.076038931000312,
+  "wall_s": 297.9877881199999,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T11:17:38+00:00"
+}

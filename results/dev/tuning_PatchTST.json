@@ -1,0 +1,34 @@
+[
+  {
+    "model": "PatchTST",
+    "context": 168,
+    "learning_rate": 0.001,
+    "size": 64,
+    "val_sql": 0.24370668223132244,
+    "chosen": true
+  },
+  {
+    "model": "PatchTST",
+    "context": 168,
+    "learning_rate": 0.001,
+    "size": 128,
+    "val_sql": 0.30102337354794256,
+    "chosen": false
+  },
+  {
+    "model": "PatchTST",
+    "context": 168,
+    "learning_rate": 0.0003,
+    "size": 64,
+    "val_sql": 0.326605922941694,
+    "chosen": false
+  },
+  {
+    "model": "PatchTST",
+    "context": 168,
+    "learning_rate": 0.0003,
+    "size": 128,
+    "val_sql": 0.27306008942422894,
+    "chosen": false
+  }
+]

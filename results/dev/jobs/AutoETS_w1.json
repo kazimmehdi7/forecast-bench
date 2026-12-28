@@ -1,0 +1,17 @@
+{
+  "job": "AutoETS_w1",
+  "model": "AutoETS",
+  "context": 0,
+  "seed": 0,
+  "stage": "main",
+  "fit_s": 15.645083522999698,
+  "predict_s": 0.042285541000183,
+  "wall_s": 5.837446827999997,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T11:07:42+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "job": "tune_NHITS_2",
+  "model": "NHITS",
+  "context": 168,
+  "seed": 1,
+  "stage": "tune",
+  "fit_s": 17.764063689999603,
+  "predict_s": 0.028069611000319128,
+  "best_step": 950,
+  "best_val_loss": 0.07697094231843948,
+  "n_parameters": 916380,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T12:02:47+00:00"
+}

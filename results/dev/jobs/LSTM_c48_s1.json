@@ -1,0 +1,19 @@
+{
+  "job": "LSTM_c48_s1",
+  "model": "LSTM",
+  "context": 48,
+  "seed": 1,
+  "stage": "main",
+  "fit_s": 86.35647500699997,
+  "predict_s": 0.10030095100000835,
+  "best_step": 950,
+  "best_val_loss": 0.1219324916601181,
+  "n_parameters": 216325,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T11:45:33+00:00"
+}
