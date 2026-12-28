@@ -104,13 +104,25 @@ def tune(config: dict, df: pd.DataFrame, out: Path, model: str) -> dict:
     return grid[best]
 
 
+def _fixed_settings(config: dict) -> dict:
+    """The settings that must not change within a run.
+
+    The list of simple models is left out: each one has its own jobs, so adding one later cannot
+    affect the results already saved.
+    """
+    return config | {"simple": {k: v for k, v in config["simple"].items() if k != "models"}}
+
+
 def run(config: dict) -> Path:
     out = Path(config["output_dir"])
     for folder in ("forecasts", "jobs"):
         (out / folder).mkdir(parents=True, exist_ok=True)
     saved = out / "config.yaml"
-    if saved.exists() and yaml.safe_load(saved.read_text()) != config:
-        raise SystemExit(f"{saved} differs from this config. Use a new output_dir.")
+    if saved.exists():
+        previous = yaml.safe_load(saved.read_text())
+        removed = set(previous["simple"]["models"]) - set(config["simple"]["models"])
+        if removed or _fixed_settings(previous) != _fixed_settings(config):
+            raise SystemExit(f"{saved} differs from this config. Use a new output_dir.")
     saved.write_text(yaml.safe_dump(config, sort_keys=False))
     info = {
         "python": platform.python_version(),

@@ -31,6 +31,16 @@ def test_seasonal_naive_repeats_the_last_day(toy):
     assert info["fallbacks"] == []
 
 
+def test_weekly_naive_repeats_the_same_days_last_week(toy):
+    # Window 2 is used because window 1 of the shortest toy series has only one week of history.
+    forecast, info = models.forecast_simple("WeeklyNaive", toy, 2, 60, 1)
+    known = data.history(toy, 2)
+    for uid, group in forecast.groupby("unique_id"):
+        last_week = known.loc[known["unique_id"] == uid, "y"].to_numpy()[-168:]
+        np.testing.assert_allclose(group["q500"], last_week[:48])
+    assert info["fallbacks"] == []
+
+
 def test_simple_models_are_scored_on_the_same_rows(toy):
     actual = data.actuals(toy, (1,))
     keys = ["unique_id", "window", "ds"]

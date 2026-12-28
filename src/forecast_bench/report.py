@@ -206,8 +206,8 @@ def _plot_cost(summary: pd.DataFrame, path: Path, hardware: str) -> None:
         ax.annotate(
             item["model"],
             (cost, item["sql"]),
-            # PatchTST sits between NHITS and LSTM, so its label goes below the point.
-            xytext=(0, -18 if item["model"] == "PatchTST" else 9),
+            # These two sit close to another model, so their labels go below the point.
+            xytext=(0, -18 if item["model"] in ("PatchTST", "SeasonalNaive") else 9),
             textcoords="offset points",
             ha="center",
             color=INK,
