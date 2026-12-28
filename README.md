@@ -10,17 +10,42 @@ on accuracy, honest uncertainty and compute time.
 
 ## Answer
 
-> **Not available yet.** The first small run (20 series, one seed) is in progress. The answer will
-> be written from its results, and simple models winning would be a perfectly good answer.
+On this small run, NHITS and PatchTST had the lowest average errors, and they needed far less compute
+than AutoARIMA. With 20 series and one seed, their lead over AutoARIMA is not conclusive, and almost
+all of it comes from series with a strong weekly pattern that the simple models were not set up to see.
+
+> **Preliminary.** This is the 20-series development run. The full run (300 series, three seeds) has
+> not been run.
 
 ## Results
 
-| Run | Series | Seeds | Status |
-|---|---|---|---|
-| Development | 20 | 1 | In progress |
-| Full | 300 | 3 | Not run |
+20 series, 4 test windows of 48 steps, one seed. Lower is better for MASE and scaled quantile loss.
+Brackets are 95% bootstrap intervals over series.
 
-The results table and plots will appear here. No number is shown until it comes from a saved run.
+| Model | MASE | Scaled quantile loss | 80% coverage | 95% coverage | Beats SeasonalNaive | Fit time |
+|---|---|---|---|---|---|---|
+| SeasonalNaive | 1.19 [1.00, 1.36] | 0.32 [0.28, 0.37] | 86% | 94% | - | < 1 s |
+| AutoETS | 2.12 [1.47, 2.89] | 1.01 [0.47, 1.94] | 69% | 80% | 35% of series | 61 s |
+| AutoARIMA | 1.10 [0.93, 1.27] | 0.28 [0.24, 0.33] | 85% | 94% | 65% of series | 4,618 s |
+| LSTM | 1.21 [0.87, 1.63] | 0.29 [0.21, 0.40] | 75% | 91% | 60% of series | 304 s |
+| **NHITS** | **0.92** [0.69, 1.19] | **0.22** [0.17, 0.29] | 67% | 86% | 70% of series | 29 s |
+| PatchTST | 0.99 [0.75, 1.28] | 0.24 [0.18, 0.31] | 82% | 94% | 80% of series | 91 s |
+
+- **Is the lead real?** Paired by series, NHITS beats SeasonalNaive on scaled quantile loss by 0.10
+  [0.01, 0.18]. Its lead over AutoARIMA, 0.06 [-0.03, 0.14], could be chance. On MASE, no deep model
+  has a clear lead over SeasonalNaive or AutoARIMA.
+- **Are the intervals honest?** PatchTST, AutoARIMA and SeasonalNaive are close to their targets. NHITS
+  is the most accurate model but its intervals are too narrow.
+- **What does it cost?** Fit time covers all four windows, on 4 Intel Xeon cores at 2.30 GHz without a
+  GPU. For the simple models it is the sum over single-core fits. The deep models could use all four
+  cores, so their cost in core-seconds is up to four times higher. Tuning took a further 90 s for NHITS,
+  461 s for PatchTST and 839 s for LSTM.
+
+No fit failed or timed out. Every table is in [`results/dev/tables.md`](results/dev/tables.md).
+
+![Accuracy of each model with 95% intervals](results/dev/plots/accuracy.png)
+
+![Accuracy against compute time](results/dev/plots/cost.png)
 
 ## Method
 
@@ -79,14 +104,41 @@ within one series are not independent.
 - Tests replace the test values with nonsense and check that the forecasts do not change.
 - A fit that fails or times out falls back to SeasonalNaive and is recorded, never dropped.
 
+### Context length
+
+All three deep models did best with 168 hours of context, on validation and on test data. A full week
+lets them see the weekly pattern, while 48 hours does not.
+[See the plot](results/dev/plots/contexts.png).
+
 ## Where each model fails
 
-Not available yet. This section will be written from the results.
+The clearest split is between series that repeat more strongly week to week and series that repeat more
+strongly day to day, measured on training data. This was explored after seeing the results, so it is a
+lead to test on the full run and not a confirmed finding.
+
+| MASE | SeasonalNaive | AutoETS | AutoARIMA | LSTM | NHITS | PatchTST |
+|---|---|---|---|---|---|---|
+| Weekly pattern stronger (10 series) | 1.17 | 1.32 | 1.12 | 0.92 | **0.73** | 0.78 |
+| Daily pattern stronger (10 series) | 1.20 | 2.91 | **1.08** | 1.49 | 1.10 | 1.19 |
+
+- **SeasonalNaive** repeats yesterday, so it misses weekly patterns. Its error grows with the horizon.
+- **AutoETS** fails badly on a few series (MASE above 4 on H254, H267 and H289), and its intervals are
+  too narrow.
+- **AutoARIMA** is steady but slow, and also misses weekly patterns.
+- **LSTM** varies most between series. It has the worst score of any model on H291 (MASE 4.39).
+- **NHITS** is overconfident: 67% coverage for its 80% interval. In 13% of its forecasts the predicted
+  quantiles are out of order.
+- **PatchTST** has the best calibrated intervals of the deep models. It fails on the same series as the
+  others: H256 and H291, where repeating yesterday is hard to beat.
 
 ## Limits
 
 - One dataset, hourly data only.
-- A small tuning budget. Larger searches could improve the deep models.
+- This run has 20 series and one seed, so the effect of the random seed is unknown.
+- The simple models only use a 24-hour season. A simple model with a weekly season is not included,
+  and it could remove much of the deep models' advantage.
+- A small tuning budget. The chosen settings were still improving close to the 1,000-step limit, so the
+  deep models may be undertrained.
 - M4 is a public benchmark, not real business data.
 - Statistical models refit at every window and deep models do not.
 - The results do not show what works for forecasting in general.
