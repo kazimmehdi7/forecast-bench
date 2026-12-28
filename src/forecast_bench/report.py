@@ -199,16 +199,15 @@ def _plot_accuracy(summary: pd.DataFrame, path: Path, n_series: int) -> None:
 
 def _plot_cost(summary: pd.DataFrame, path: Path, hardware: str) -> None:
     fig, ax = plt.subplots(figsize=(7, 4))
-    ordered = summary.assign(cost=summary["fit_s"] + summary["predict_s"]).sort_values("cost")
-    for i, item in enumerate(ordered.to_dict("records")):
+    for item in summary.to_dict("records"):
         color = GROUP_COLORS["Deep" if item["model"] in DEEP else "Simple"]
         cost = item["fit_s"] + item["predict_s"]
         ax.plot(cost, item["sql"], "o", color=color, ms=10, mec="white", mew=1.5)
         ax.annotate(
             item["model"],
             (cost, item["sql"]),
-            # Alternate above and below, so models with a similar cost do not overlap.
-            xytext=(0, 9 if i % 2 else -18),
+            # PatchTST sits between NHITS and LSTM, so its label goes below the point.
+            xytext=(0, -18 if item["model"] == "PatchTST" else 9),
             textcoords="offset points",
             ha="center",
             color=INK,
