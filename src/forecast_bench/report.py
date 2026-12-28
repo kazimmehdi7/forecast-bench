@@ -238,6 +238,7 @@ def _plot_contexts(contexts: pd.DataFrame, path: Path) -> None:
 def build(out: Path, df: pd.DataFrame) -> None:
     jobs, forecasts = _load(out)
     metrics, horizons = _score_runs(forecasts, df)
+    # The context length is fixed here, before any test score is looked at.
     contexts = choose_contexts(metrics)
 
     def is_main(table: pd.DataFrame) -> pd.Series:

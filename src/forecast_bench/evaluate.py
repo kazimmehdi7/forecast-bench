@@ -8,6 +8,7 @@ from forecast_bench.data import SEASON
 
 QUANTILES = {"q025": 0.025, "q100": 0.1, "q500": 0.5, "q900": 0.9, "q975": 0.975}
 METRICS = ["mase", "sql", "cov80", "cov95"]
+# The cutoff is the last step known when the forecast was made.
 KEYS = ["unique_id", "window", "cutoff"]
 HORIZON_BUCKETS = {"1-12": (1, 12), "13-24": (13, 24), "25-48": (25, 48)}
 
@@ -66,6 +67,7 @@ def bootstrap_ci(per_series: np.ndarray, n_boot: int = 5000, seed: int = 0) -> t
     """95% interval for the mean, resampling whole series."""
     rng = np.random.default_rng(seed)
     values = np.asarray(per_series, dtype=float)
+    # Steps within a series are related, so resampling them would make the interval too narrow.
     picks = rng.integers(0, len(values), size=(n_boot, len(values)))
     lo, hi = np.quantile(values[picks].mean(axis=1), [0.025, 0.975])
     return float(lo), float(hi)

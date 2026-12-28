@@ -14,6 +14,8 @@ from forecast_bench.data import HORIZON, SEASON, VAL_WINDOW, history
 SIMPLE = ["SeasonalNaive", "AutoETS", "AutoARIMA"]
 DEEP = ["LSTM", "NHITS", "PatchTST"]
 LEVELS = [80, 95]
+# Our quantile names, and the matching StatsForecast outputs. An 80% interval runs from the 10%
+# to the 90% quantile, and a 95% interval from the 2.5% to the 97.5% quantile.
 STAT_COLUMNS = {
     "q025": "lo-95",
     "q100": "lo-80",
@@ -78,6 +80,7 @@ def forecast_simple(
     name: str, df: pd.DataFrame, window: int, timeout: float, workers: int
 ) -> tuple[pd.DataFrame, dict]:
     """Refit a statistical model on all data before `window` and forecast it."""
+    # The models only receive rows from before the window, so they cannot see its values.
     known = history(df, window)
     tasks = [
         (name, uid, g["y"].to_numpy(dtype=float), int(g["ds"].iloc[-1]), timeout)

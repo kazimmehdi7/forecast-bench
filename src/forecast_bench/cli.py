@@ -121,12 +121,14 @@ def run(config: dict) -> Path:
     (out / "run_info.json").write_text(json.dumps(info, indent=2) + "\n")
 
     df = load_series(config)
+    # Simple models run one job per window, because they refit each time.
     simple = config["simple"]
     for model, window in itertools.product(simple["models"], data.TEST_WINDOWS):
         meta = {"model": model, "context": 0, "seed": 0, "stage": "main"}
         args = (model, df, window, simple["timeout_s"], simple["workers"])
         run_job(out, f"{model}_w{window}", meta, models.forecast_simple, *args)
 
+    # Tune first, then train the chosen setting at every context length and seed.
     deep = config["deep"]
     windows = (data.VAL_WINDOW, *data.TEST_WINDOWS)
     for model in deep["models"]:

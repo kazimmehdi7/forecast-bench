@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 
 URL = "https://datasets-nixtla.s3.amazonaws.com/m4-hourly.parquet"
-HORIZON = 48
-SEASON = 24
+HORIZON = 48  # forecast two days ahead
+SEASON = 24  # hourly data repeats daily
 N_TEST_WINDOWS = 4
 # Window 0 is the validation block; windows 1 to 4 are the test windows.
 VAL_WINDOW = 0
@@ -20,6 +20,7 @@ def load(path: str | Path = "data/m4-hourly.parquet") -> pd.DataFrame:
     path = Path(path)
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
+        # Download to a temporary name, so a broken download is never mistaken for the data.
         partial = path.with_suffix(".partial")
         urllib.request.urlretrieve(URL, partial)
         partial.rename(path)
@@ -54,6 +55,7 @@ def sample_ids(df: pd.DataFrame, n: int, seed: int) -> list[str]:
 
 def add_window(df: pd.DataFrame) -> pd.DataFrame:
     """Label each row: -1 for training, 0 for validation, 1 to 4 for the test windows."""
+    # Count back from the end of each series, because the series have different lengths.
     steps_from_end = df.groupby("unique_id").cumcount(ascending=False)
     window = N_TEST_WINDOWS - steps_from_end // HORIZON
     return df.assign(window=window.clip(lower=-1))
