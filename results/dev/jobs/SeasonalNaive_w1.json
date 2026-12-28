@@ -1,0 +1,17 @@
+{
+  "job": "SeasonalNaive_w1",
+  "model": "SeasonalNaive",
+  "context": 0,
+  "seed": 0,
+  "stage": "main",
+  "fit_s": 0.001669377999860444,
+  "predict_s": 0.016374538999912147,
+  "wall_s": 1.881711039000038,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T11:07:30+00:00"
+}

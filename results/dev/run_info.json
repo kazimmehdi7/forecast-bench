@@ -1,0 +1,17 @@
+{
+  "python": "3.12.3",
+  "packages": {
+    "statsforecast": "2.1.1",
+    "neuralforecast": "3.4.1",
+    "utilsforecast": "0.2.17",
+    "torch": "2.16.0+cpu",
+    "pandas": "2.3.3",
+    "numpy": "2.5.5"
+  },
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "last_started": "2026-12-28T11:07:28+00:00"
+}

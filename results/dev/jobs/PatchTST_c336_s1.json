@@ -1,0 +1,19 @@
+{
+  "job": "PatchTST_c336_s1",
+  "model": "PatchTST",
+  "context": 336,
+  "seed": 1,
+  "stage": "main",
+  "fit_s": 154.32510400499996,
+  "predict_s": 0.09897241099952225,
+  "best_step": 400,
+  "best_val_loss": 0.072210393846035,
+  "n_parameters": 749552,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T12:17:08+00:00"
+}

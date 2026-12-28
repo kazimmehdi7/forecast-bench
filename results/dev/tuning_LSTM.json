@@ -1,0 +1,34 @@
+[
+  {
+    "model": "LSTM",
+    "context": 168,
+    "learning_rate": 0.001,
+    "size": 64,
+    "val_sql": 0.39964461442628585,
+    "chosen": false
+  },
+  {
+    "model": "LSTM",
+    "context": 168,
+    "learning_rate": 0.001,
+    "size": 128,
+    "val_sql": 0.284443025152855,
+    "chosen": true
+  },
+  {
+    "model": "LSTM",
+    "context": 168,
+    "learning_rate": 0.0003,
+    "size": 64,
+    "val_sql": 0.6421511744166691,
+    "chosen": false
+  },
+  {
+    "model": "LSTM",
+    "context": 168,
+    "learning_rate": 0.0003,
+    "size": 128,
+    "val_sql": 0.47403641906896415,
+    "chosen": false
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "job": "NHITS_c336_s1",
+  "model": "NHITS",
+  "context": 336,
+  "seed": 1,
+  "stage": "main",
+  "fit_s": 24.58075122900027,
+  "predict_s": 0.12516198599951167,
+  "best_step": 450,
+  "best_val_loss": 0.06164570897817612,
+  "n_parameters": 3442068,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T12:04:32+00:00"
+}
