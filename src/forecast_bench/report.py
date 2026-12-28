@@ -32,7 +32,10 @@ DEEP_COLORS = dict(zip(DEEP, ["#257de0", "#f47230", "#00b894"], strict=True))
 def _markdown(table: pd.DataFrame, digits: int = 3) -> str:
     def cell(value) -> str:
         if isinstance(value, float | np.floating):
-            return "-" if np.isnan(value) else f"{value:.{digits}f}"
+            if np.isnan(value):
+                return "-"
+            # Small settings such as a learning rate of 0.0003 must not print as 0.000.
+            return f"{value:g}" if 0 < abs(value) < 10**-digits else f"{value:.{digits}f}"
         return str(value)
 
     rows = [list(table.columns), ["---"] * table.shape[1]]
@@ -107,6 +110,24 @@ def _summary(test: pd.DataFrame, forecasts: pd.DataFrame, jobs: pd.DataFrame) ->
     return pd.DataFrame(rows)
 
 
+def _by_pattern(per_series: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
+    """MASE split by whether a series repeats weekly more strongly than daily.
+
+    The pattern is measured only on data before the first test window.
+    """
+
+    def weekly_is_stronger(y: pd.Series) -> bool:
+        return y.autocorr(7 * data.SEASON) > y.autocorr(data.SEASON)
+
+    weekly = data.history(df, 1).groupby("unique_id")["y"].apply(weekly_is_stronger)
+    label = weekly.map({True: "weekly", False: "daily"}).rename("stronger pattern")
+    values = per_series.set_index("unique_id").drop(columns="best_model")
+    groups = values.groupby(label)
+    out = groups.mean()
+    out.insert(0, "series", groups.size())
+    return out.reset_index()
+
+
 def _pairwise(test: pd.DataFrame) -> pd.DataFrame:
     """Paired difference of each deep model against each simple one. Below 0 favours deep."""
     wide = test.groupby(["model", "unique_id"])[["mase", "sql"]].mean()
@@ -147,7 +168,7 @@ def _plot_accuracy(summary: pd.DataFrame, path: Path, n_series: int) -> None:
         for y, item in zip(rows, summary.to_dict("records"), strict=True):
             color = GROUP_COLORS["Deep" if item["model"] in DEEP else "Simple"]
             ax.plot([item[f"{metric}_lo"], item[f"{metric}_hi"]], [y, y], color=color, lw=2)
-            ax.plot(item[metric], y, "o", color=color, ms=8, mec="white", mew=1.5)
+            ax.plot(item[metric], y, "o", color=color, ms=7)
             ax.annotate(
                 f"{item[metric]:.2f}",
                 (item[metric], y),
@@ -178,14 +199,16 @@ def _plot_accuracy(summary: pd.DataFrame, path: Path, n_series: int) -> None:
 
 def _plot_cost(summary: pd.DataFrame, path: Path, hardware: str) -> None:
     fig, ax = plt.subplots(figsize=(7, 4))
-    for item in summary.to_dict("records"):
+    ordered = summary.assign(cost=summary["fit_s"] + summary["predict_s"]).sort_values("cost")
+    for i, item in enumerate(ordered.to_dict("records")):
         color = GROUP_COLORS["Deep" if item["model"] in DEEP else "Simple"]
         cost = item["fit_s"] + item["predict_s"]
         ax.plot(cost, item["sql"], "o", color=color, ms=10, mec="white", mew=1.5)
         ax.annotate(
             item["model"],
             (cost, item["sql"]),
-            xytext=(0, 9),
+            # Alternate above and below, so models with a similar cost do not overlap.
+            xytext=(0, 9 if i % 2 else -18),
             textcoords="offset points",
             ha="center",
             color=INK,
@@ -203,7 +226,7 @@ def _plot_cost(summary: pd.DataFrame, path: Path, hardware: str) -> None:
         plt.Line2D([], [], color=c, marker="o", lw=0, ms=8, label=f"{g} models")
         for g, c in GROUP_COLORS.items()
     ]
-    ax.legend(handles=handles, frameon=False, loc="lower left")
+    ax.legend(handles=handles, frameon=False, loc="upper left")
     fig.text(0.01, -0.03, f"{hardware}. Tuning time is not included.", color=MUTED, fontsize=9)
     fig.tight_layout()
     _save(fig, path)
@@ -263,6 +286,7 @@ def build(out: Path, df: pd.DataFrame) -> None:
     per_series.insert(0, "best_model", per_series.idxmin(axis=1))
     per_series = per_series.reset_index()
     tables["per_series"] = per_series
+    tables["by_pattern"] = _by_pattern(per_series, df)
     wins = per_series["best_model"].value_counts().reindex(order, fill_value=0)
 
     if contexts:
@@ -305,6 +329,7 @@ def build(out: Path, df: pd.DataFrame) -> None:
         "pairwise": "Deep minus simple, paired by series (below 0 favours the deep model)",
         "by_window": "MASE by test window",
         "by_horizon": "Results by forecast step",
+        "by_pattern": "MASE by stronger pattern in the training data",
         "contexts": "Context length",
         "tuning": "Tuning trials (first seed only, chosen on validation loss)",
     }
