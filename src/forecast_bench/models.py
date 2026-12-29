@@ -11,7 +11,7 @@ import pandas as pd
 
 from forecast_bench.data import HORIZON, SEASON, VAL_WINDOW, history
 
-SIMPLE = ["SeasonalNaive", "AutoETS", "AutoARIMA"]
+SIMPLE = ["SeasonalNaive", "WeeklyNaive", "AutoETS", "AutoARIMA"]
 DEEP = ["LSTM", "NHITS", "PatchTST"]
 LEVELS = [80, 95]
 # Our quantile names, and the matching StatsForecast outputs. An 80% interval runs from the 10%
@@ -36,6 +36,9 @@ def _on_alarm(signum, frame):
 def _stat_model(name: str):
     from statsforecast import models
 
+    if name == "WeeklyNaive":
+        # Repeats last week, so a simple model can also use a weekly pattern.
+        return models.SeasonalNaive(season_length=7 * SEASON)
     return getattr(models, name)(season_length=SEASON)
 
 

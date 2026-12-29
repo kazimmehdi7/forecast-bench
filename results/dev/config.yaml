@@ -5,6 +5,7 @@ series_file: configs/series_dev.txt
 simple:
   models:
   - SeasonalNaive
+  - WeeklyNaive
   - AutoETS
   - AutoARIMA
   workers: 4

@@ -58,6 +58,15 @@ def test_end_to_end_resume_and_rebuild(config, monkeypatch):
 
     with pytest.raises(SystemExit, match="differs"):
         cli.run(config | {"sample_seed": 1})
+    without_ets = config["simple"] | {"models": ["SeasonalNaive"]}
+    with pytest.raises(SystemExit, match="differs"):
+        cli.run(config | {"simple": without_ets})
+
+    # A simple model can be added to a finished run without repeating anything else.
+    calls.clear()
+    with_weekly = config["simple"] | {"models": ["SeasonalNaive", "WeeklyNaive", "AutoETS"]}
+    cli.run(config | {"simple": with_weekly})
+    assert calls == [("WeeklyNaive",)] * 4
 
 
 @pytest.mark.slow

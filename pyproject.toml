@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Kazim Mehdi" }]
+keywords = ["time series", "forecasting", "benchmark", "deep learning", "M4"]
 dependencies = [
   "statsforecast==2.1.1",
   "neuralforecast==3.4.1",
@@ -22,6 +23,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "ruff==0.17.8"]
+
+[project.urls]
+Repository = "https://github.com/kazimmehdi7/New_Project"
 
 [tool.setuptools.packages.find]
 where = ["src"]

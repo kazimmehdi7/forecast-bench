@@ -1,0 +1,17 @@
+{
+  "job": "WeeklyNaive_w1",
+  "model": "WeeklyNaive",
+  "context": 0,
+  "seed": 0,
+  "stage": "main",
+  "fit_s": 0.001382104000185791,
+  "predict_s": 0.01230672500014407,
+  "wall_s": 1.706421708999983,
+  "fallbacks": [],
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_cores": 4,
+    "gpu": null
+  },
+  "finished": "2026-12-28T14:11:41+00:00"
+}

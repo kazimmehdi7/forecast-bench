@@ -4,15 +4,15 @@
 
 **When do deep models beat simple forecasts on hourly data, and what do they cost?**
 
-This project compares three statistical models with three deep learning models on the M4 Hourly
+This project compares four simple models with three deep learning models on the M4 Hourly
 dataset. Every model forecasts the same series, the same windows and the same steps, and is scored
 on accuracy, honest uncertainty and compute time.
 
 ## Answer
 
-On this small run, NHITS and PatchTST had the lowest average errors, and they needed far less compute
-than AutoARIMA. With 20 series and one seed, their lead over AutoARIMA is not conclusive, and almost
-all of it comes from series with a strong weekly pattern that the simple models were not set up to see.
+On this small run, NHITS and PatchTST had the lowest average errors for far less compute than AutoARIMA,
+but with 20 series and one seed their lead over AutoARIMA is not conclusive. Their gain came from series
+with a strong weekly pattern, and on those series simply repeating last week scored even better.
 
 > **Preliminary.** This is the 20-series development run. The full run (300 series, three seeds) has
 > not been run.
@@ -25,6 +25,7 @@ Brackets are 95% bootstrap intervals over series.
 | Model | MASE | Scaled quantile loss | 80% coverage | 95% coverage | Beats SeasonalNaive | Fit time |
 |---|---|---|---|---|---|---|
 | SeasonalNaive | 1.19 [1.00, 1.36] | 0.32 [0.28, 0.37] | 86% | 94% | - | < 1 s |
+| WeeklyNaive | 2.14 [1.21, 3.20] | 0.48 [0.32, 0.67] | 88% | 96% | 45% of series | < 1 s |
 | AutoETS | 2.12 [1.47, 2.89] | 1.01 [0.47, 1.94] | 69% | 80% | 35% of series | 61 s |
 | AutoARIMA | 1.10 [0.93, 1.27] | 0.28 [0.24, 0.33] | 85% | 94% | 65% of series | 4,618 s |
 | LSTM | 1.21 [0.87, 1.63] | 0.29 [0.21, 0.40] | 75% | 91% | 60% of series | 304 s |
@@ -34,7 +35,8 @@ Brackets are 95% bootstrap intervals over series.
 - **Is the lead real?** Paired by series, NHITS beats SeasonalNaive on scaled quantile loss by 0.10
   [0.01, 0.18]. Its lead over AutoARIMA, 0.06 [-0.03, 0.14], could be chance. On MASE, no deep model
   has a clear lead over SeasonalNaive or AutoARIMA.
-- **Are the intervals honest?** PatchTST, AutoARIMA and SeasonalNaive are close to their targets. NHITS
+- **Are the intervals honest?** PatchTST, AutoARIMA and SeasonalNaive are close to their targets. WeeklyNaive's
+  are a little too wide. NHITS
   is the most accurate model but its intervals are too narrow.
 - **What does it cost?** Fit time covers all four windows, on 4 Intel Xeon cores at 2.30 GHz without a
   GPU. For the simple models it is the sum over single-core fits. The deep models could use all four
@@ -60,10 +62,14 @@ duplicates, missing values or constant series. The sampled series IDs are saved 
 
 | Group | Models | How they are fitted |
 |---|---|---|
-| Simple | SeasonalNaive, AutoETS, AutoARIMA | Refitted on each series before every test window |
+| Simple | SeasonalNaive, WeeklyNaive, AutoETS, AutoARIMA | Refitted on each series before every test window |
 | Deep | LSTM, NHITS, PatchTST | One model for all series, trained once before the first test window |
 
-This difference matters. Simple models use the newest data to update their parameters. Deep models
+SeasonalNaive repeats the last day and WeeklyNaive repeats the last week. AutoETS and AutoARIMA use a
+24-hour season. WeeklyNaive was added after the first results showed that the other simple models could
+not see weekly patterns.
+
+The difference in fitting matters. Simple models use the newest data to update their parameters. Deep models
 see the newest data as input but never update their weights.
 
 Every model predicts the median with 80% and 95% intervals. The deep models learn these directly
@@ -116,12 +122,18 @@ The clearest split is between series that repeat more strongly week to week and 
 strongly day to day, measured on training data. This was explored after seeing the results, so it is a
 lead to test on the full run and not a confirmed finding.
 
-| MASE | SeasonalNaive | AutoETS | AutoARIMA | LSTM | NHITS | PatchTST |
-|---|---|---|---|---|---|---|
-| Weekly pattern stronger (10 series) | 1.17 | 1.32 | 1.12 | 0.92 | **0.73** | 0.78 |
-| Daily pattern stronger (10 series) | 1.20 | 2.91 | **1.08** | 1.49 | 1.10 | 1.19 |
+| MASE | SeasonalNaive | WeeklyNaive | AutoETS | AutoARIMA | LSTM | NHITS | PatchTST |
+|---|---|---|---|---|---|---|---|
+| Weekly pattern stronger (10 series) | 1.17 | **0.64** | 1.33 | 1.12 | 0.92 | 0.73 | 0.78 |
+| Daily pattern stronger (10 series) | 1.20 | 3.63 | 2.91 | **1.08** | 1.50 | 1.10 | 1.19 |
+
+Using WeeklyNaive on the first group and SeasonalNaive on the second would average 0.92, the same as
+NHITS. The deep models' real advantage here is that they handle both groups without being told which is
+which.
 
 - **SeasonalNaive** repeats yesterday, so it misses weekly patterns. Its error grows with the horizon.
+- **WeeklyNaive** wins 6 of the 20 series, more than any other model, but is very poor on series with no
+  weekly pattern (MASE above 5 on H172, H254, H267 and H289).
 - **AutoETS** fails badly on a few series (MASE above 4 on H254, H267 and H289), and its intervals are
   too narrow.
 - **AutoARIMA** is steady but slow, and also misses weekly patterns.
@@ -135,8 +147,8 @@ lead to test on the full run and not a confirmed finding.
 
 - One dataset, hourly data only.
 - This run has 20 series and one seed, so the effect of the random seed is unknown.
-- The simple models only use a 24-hour season. A simple model with a weekly season is not included,
-  and it could remove much of the deep models' advantage.
+- AutoETS and AutoARIMA only use a 24-hour season. A statistical model with both a daily and a weekly
+  season is not included, and it could remove more of the deep models' advantage.
 - A small tuning budget. The chosen settings were still improving close to the 1,000-step limit, so the
   deep models may be undertrained.
 - M4 is a public benchmark, not real business data.
@@ -180,7 +192,7 @@ If a run stops, start the same command again. Finished jobs are skipped. The ful
 ```text
 src/forecast_bench/
   data.py        download, checks, sampling and splits
-  models.py      the six models and how they are fitted
+  models.py      the seven models and how they are fitted
   evaluate.py    metrics and bootstrap intervals
   report.py      tables and plots from saved forecasts
   cli.py         command line and resumable runner
