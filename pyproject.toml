@@ -25,7 +25,7 @@ dependencies = [
 dev = ["pytest==9.2.0", "ruff==0.17.8"]
 
 [project.urls]
-Repository = "https://github.com/kazimmehdi7/New_Project"
+Repository = "https://github.com/kazimmehdi7/forecast-bench"
 
 [tool.setuptools.packages.find]
 where = ["src"]

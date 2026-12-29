@@ -1,6 +1,6 @@
 # forecast-bench
 
-[![CI](https://github.com/kazimmehdi7/New_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/kazimmehdi7/New_Project/actions/workflows/ci.yml)
+[![CI](https://github.com/kazimmehdi7/forecast-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/kazimmehdi7/forecast-bench/actions/workflows/ci.yml)
 
 **When do deep models beat simple forecasts on hourly data, and what do they cost?**
 
@@ -160,8 +160,8 @@ which.
 You need Python 3.12.
 
 ```bash
-git clone https://github.com/kazimmehdi7/New_Project.git
-cd New_Project
+git clone https://github.com/kazimmehdi7/forecast-bench.git
+cd forecast-bench
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
